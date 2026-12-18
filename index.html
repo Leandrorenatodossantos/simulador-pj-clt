@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador PJ × CLT | Brasil</title>
+<style>
+:root{color-scheme:light;--paper:#f2f7fa;--surface:#fff;--inset:#f6f9fc;--ink:#152f4e;--muted:#46617a;--line:#c3d7e6;--navy:#0b2143;--blue:#1b4b7e;--soft-blue:#e4f0f8;--yellow:#ffda78;--clt:#1c5085;--pj:#7bb1d8;font-family:"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
+button,input,select{font:inherit}
+button,summary,select{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #2e78ad;outline-offset:3px}
+.wrap{width:min(1300px,100% - 88px);margin-inline:auto}
+.mast{padding:20px 0 28px;color:white;background:radial-gradient(ellipse at 84% 40%,#286394 0%,#123660 31%,#0b2143 67%,#091b38 100%)}
+.mast-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:10px;border-bottom:1px solid #7297b355}
+.mast-top p{font-size:.79rem;font-weight:700;color:#cce2f4;letter-spacing:.045em}
+.mast-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;padding-top:18px}
+h1,h2,h3,p{margin:0}
+h1,h2{letter-spacing:-.035em}
+h1{font-size:clamp(2.5rem,5.2vw,4.8rem);line-height:1.05;margin:0 0 9px}
+h1 span{white-space:nowrap}
+.mast-main p{color:#e2eef9;font-size:.95rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.mast .actions{margin-top:14px}
+button{min-height:38px;padding:7px 13px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:5px;font-weight:650;font-size:.83rem}
+button:hover{background:var(--soft-blue)}
+.mast button{background:#122f55;color:white;border-color:#749bb8}
+.mast button:hover{background:#245483}
+.mast button:focus-visible{outline-color:var(--yellow)}
+.hero-art{position:relative;width:211px;height:140px;margin-right:12px;display:grid;place-items:center;background:radial-gradient(ellipse,#3978a988 0%,#285f8f22 52%,transparent 72%)}
+.folio{position:absolute;width:98px;height:108px;border:1px solid #aacde8;border-radius:9px;background:linear-gradient(#255e96 0 31%,#e9f4fc 31%);box-shadow:0 9px 20px #071a3a66;color:white;padding:7px 10px;font-size:.81rem;font-weight:750}
+.folio::after{content:"";position:absolute;top:48px;left:12px;right:12px;height:41px;background:repeating-linear-gradient(to bottom,#a7cce5 0 5px,transparent 5px 12px)}
+.folio.clt{transform:translateX(-31px) rotate(-11deg)}
+.folio.pj{transform:translate(31px,8px) rotate(11deg)}
+.layout{display:grid;grid-template-columns:minmax(295px,342px) minmax(0,1fr);gap:16px;margin-top:17px;align-items:start}
+.panel,.report{min-width:0}
+.panel,.report{background:var(--surface);border:1px solid var(--line);border-radius:11px}
+.panel{padding:0 18px 13px}
+.report{padding:0 20px 17px}
+.section-band{background:linear-gradient(110deg,#102f59,#1b497b);color:white;border-radius:10px 10px 0 0;padding:13px 18px;margin:0 -18px 13px}
+.report>.section-band{padding-inline:20px;margin-inline:-20px}
+h2{font-size:1.55rem;line-height:1.14}
+h3{font-size:1.12rem;line-height:1.3}
+.panel>p{font-size:.83rem;margin:7px 0 10px;color:var(--muted)}
+details{border-top:1px solid var(--line);margin-top:9px}
+summary{font-weight:700;padding:13px 0;font-size:.89rem}
+summary:hover{color:var(--blue)}
+summary::marker{color:var(--muted)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:10px}
+.field{min-width:0}
+.full{grid-column:1/-1}
+.field-heading{display:flex;align-items:flex-start;gap:5px;margin-bottom:5px}
+label{display:block;font-size:.79rem;font-weight:650}
+.fields .field{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0;align-items:start}
+.field-help{flex:none;width:21px;min-height:21px;padding:0;border:1px solid #aac5da;border-radius:50%;background:var(--soft-blue);color:#174875;line-height:1;font-weight:750;font-size:.75rem}
+.field-help:hover,.field-help[aria-expanded=true]{background:var(--blue);color:white}
+input,select{width:100%;min-width:0;padding:7px 9px;min-height:39px;border:1px solid #a8c3d8;border-radius:5px;color:var(--ink);background:var(--inset);font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border-color:#ad5b32;background:#fff2e2}
+.hint{display:block;color:var(--muted);font-size:.78rem;line-height:1.42;margin-top:5px;background:var(--soft-blue);padding:7px 8px;border-radius:4px}
+.report-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.period{display:flex;gap:3px;padding:3px;background:#0d2c53;border:1px solid #769dbc;border-radius:6px}
+.period button{min-height:32px;border:0;background:transparent;color:#e0effb}
+.period button:hover{background:#25507d}
+.period button[aria-pressed=true]{background:#eaf4fd;color:var(--ink)}
+.report-nav{margin:12px 0 10px}
+.legend{display:flex;gap:19px;color:var(--muted);font-size:.82rem;font-weight:700}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;background:var(--clt);margin-right:6px}
+.legend span+span::before{background:var(--pj)}
+.metric{padding:17px 0 19px;border-top:1px solid var(--line)}
+.metric-heading{display:flex;align-items:center;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;margin-bottom:10px}
+.variance{font-size:.78rem;color:#234e73;background:var(--soft-blue);font-weight:750;padding:4px 8px;border-radius:4px;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:5px}
+.bar-row{display:grid;grid-template-columns:2.15rem minmax(0,1fr) minmax(114px,auto);align-items:center;gap:12px;font-size:.82rem;font-weight:650;font-variant-numeric:tabular-nums}
+.bar-row>span:first-child{color:var(--muted)}
+.track{background:#eaf2f8;height:11px;overflow:hidden;border-radius:3px}
+.bar{display:block;height:100%;background:var(--clt);border-radius:3px}
+.bar.pj{background:var(--pj)}
+.amount{text-align:right;font-weight:750;font-size:.98rem}
+.parity{background:#fff0bb;border:1px solid #e3be56;border-radius:8px;padding:13px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;margin:0 0 12px}
+.parity h3{font-size:1.06rem}
+.parity strong{font-size:clamp(1.3rem,2.2vw,1.78rem);line-height:1.15;white-space:nowrap;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.parity p{grid-column:1/-1;color:#554b27;font-size:.8rem}
+.note{color:var(--muted);font-size:.83rem}
+.status{margin-top:12px;padding:10px 12px;background:#fff0bb;color:#55401e;border-left:3px solid #b38129;border-radius:4px;font-size:.86rem}
+.status:empty{display:none}
+.status p+p{margin-top:5px}
+.tables{display:grid;gap:16px}
+.cash-panel{border-top:1px solid var(--line);padding:21px 0 5px;margin-top:20px;scroll-margin-top:15px}
+.cash-panel h3{margin-bottom:6px}
+.cash-panel .note{margin:5px 0 12px;max-width:82ch}
+.cash-panel .group th{color:#204c70;background:var(--soft-blue);font-size:.8rem;padding-top:9px;font-weight:700}
+.cash-panel .subtotal th,.cash-panel .subtotal td{font-weight:700}
+.report-link{font-size:.81rem;font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:750;padding:8px 10px;background:var(--navy);color:white;border-radius:5px 5px 0 0}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+thead{color:#254f74;background:var(--soft-blue)}
+tbody tr:nth-child(even){background:var(--inset)}
+td,th[scope=col]:not(:first-child){text-align:right;white-space:nowrap}
+tbody th{font-weight:500}
+.total th,.total td{background:var(--soft-blue);font-weight:750;color:#174875}
+.method{margin-block:18px 28px;padding:0 20px}
+.method p,.method li{font-size:.88rem;max-width:110ch;margin-bottom:8px}
+.method ul{padding-left:21px}
+a{color:#174e7a;text-decoration-color:#7a9ab4;text-underline-offset:3px}
+a:hover{color:#062c51}
+[hidden]{display:none!important}
+@media(min-width:1140px){.tables{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.tables table:last-child{grid-column:1/-1}}
+@media(max-width:970px){.wrap{width:calc(100% - 38px)}.layout{grid-template-columns:minmax(270px,310px) minmax(0,1fr);gap:12px}.panel,.report{padding-inline:15px}.section-band,.report>.section-band{margin-inline:-15px;padding-inline:15px}}
+@media(max-width:750px){.layout{grid-template-columns:1fr;gap:16px;margin-top:15px}.mast{padding-top:16px;padding-bottom:19px}.hero-art{width:136px;margin:0}.folio{scale:.77}.mast-main{gap:10px}.method{margin-top:18px}.cash-panel th,.cash-panel td{padding-inline:6px}}
+@media(max-width:510px){.hero-art{display:none}.mast-main{grid-template-columns:1fr}}
+@media(max-width:420px){.wrap{width:calc(100% - 24px)}.panel,.report{padding-inline:12px}.section-band,.report>.section-band{margin-inline:-12px;padding-inline:12px}h1{font-size:clamp(1.85rem,9vw,2.35rem)}.parity{grid-template-columns:1fr}.bar-row{gap:7px;grid-template-columns:2rem minmax(0,1fr) minmax(100px,auto)}.amount{font-size:.88rem}th,td{padding-inline:3px}.cash-panel th,.cash-panel td{padding-inline:3px}}
+@media print{
+  :root{color-scheme:light;--ink:#151716;--muted:#41443c;--paper:white;--line:#c3c6bb;--surface:#f2f3ee;--inset:white}
+  .wrap{width:100%}.layout{display:block}.mast{padding:0;background:white;color:var(--ink)}.mast-main{display:block;padding:12px 0}.mast-top p,.mast-main p{color:var(--muted)}.actions,.period,.track,.report-link,.legend,.hero-art,.field-help{display:none}
+  .report-nav{display:none}.bar-row{grid-template-columns:1fr auto}.panel,.report,.method{margin:12px 0;border:0;padding:0;background:white}
+  .section-band,.report>.section-band,caption{background:#eef3f7;color:var(--ink);margin-inline:0}
+  .panel .fields{grid-template-columns:repeat(3,1fr)}.metric,.parity,tr{break-inside:avoid}
+  .parity,.total th,.total td,.variance{background:#eef3f7;color:var(--ink)}
+  input,select{border:0;padding:0;min-height:0}
+}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <div class="mast-top"><p>Controladoria</p><p id="year-status">Brasil · Regras de 2026</p></div>
+  <div class="mast-main">
+    <div><h1>Simulador <span>PJ × CLT</span></h1><p>Custo para a contratante e remuneração do profissional.</p>
+      <div class="actions"><button type="reset" form="assumptions">Restaurar exemplo</button><button type="button" id="print">Imprimir / PDF</button></div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><span class="folio clt">CLT</span><span class="folio pj">PJ</span></div>
+  </div>
+</div></header>
+<main class="wrap">
+<div class="layout">
+  <form id="assumptions" class="panel" autocomplete="off" novalidate>
+    <h2 class="section-band">Premissas</h2><p>Valores ilustrativos em reais. Edite para simular uma proposta.</p>
+    <details open><summary>Remuneração e contrato</summary><div id="base" class="fields"></div></details>
+    <details><summary>Encargos e benefícios CLT</summary><div id="company" class="fields"></div></details>
+    <details><summary>Tributos e despesas da PJ</summary><div id="supplier" class="fields"></div></details>
+    <details><summary>Retiradas e IR da pessoa física</summary><div id="person" class="fields"></div></details>
+  </form>
+  <section class="report" aria-labelledby="comparison">
+    <div class="report-head section-band"><h2 id="comparison">Comparativo</h2><div class="period" role="group" aria-label="Período do comparativo">
+      <button id="annual" type="button" aria-pressed="true">Total anual</button>
+      <button id="average" type="button" aria-pressed="false">Média mensal</button>
+    </div></div>
+    <div id="status" class="status" role="status"></div>
+    <div id="results">
+      <div class="report-head report-nav"><div class="legend" aria-hidden="true"><span>CLT</span><span>PJ</span></div><a class="report-link" href="#desembolso">Ver encargos e retenções CLT</a></div>
+      <div id="metrics"></div>
+      <div class="parity"><h3>Nota PJ que iguala o custo CLT</h3><strong id="parity"></strong><p id="parity-note"></p></div>
+      <p id="ordinary" class="note"></p>
+      <section id="desembolso" class="cash-panel" aria-labelledby="cash-title">
+        <h3 id="cash-title">Desembolso da empresa no CLT</h3>
+        <p class="note">A empresa recolhe o INSS do empregado e o IRRF com valores já descontados do salário bruto. FGTS, CPP, RAT e terceiros são encargos da empresa.</p>
+        <div id="cash-table"></div>
+      </section>
+      <details id="breakdown"><summary>Memória de cálculo</summary><div id="tables" class="tables"></div></details>
+    </div>
+  </section>
+</div>
+<details class="panel method"><summary>Como o cálculo funciona e fontes legais</summary>
+  <p><strong>Ano-calendário.</strong> As simulações de 2026 usam as tabelas de 2026. A opção de 2027 fica indisponível para cálculo até a atualização dos parâmetros aplicáveis, incluindo o tratamento da CBS e do IBS no Simples Nacional.</p>
+  <p><strong>CLT.</strong> Empregado urbano com salário fixo e ano completo. O bruto anual soma 12 salários, 13º e terço constitucional. A remuneração-base das férias já integra os 12 salários. A projeção considera 11 meses normais e 30 dias de férias gozados numa competência. INSS e IRRF são apurados separadamente para o 13º. A retenção das férias usa a remuneração de férias com o terço. Benefícios sem natureza salarial e descontos de benefícios se repetem por 12 meses. Para valorar o pacote, o custo do benefício para a empresa é usado como estimativa do valor para o empregado.</p>
+  <p><strong>Empresa.</strong> O FGTS de 8% considera salários, 13º e terço. Na folha do regime geral, confira RAT, FAP e terceiros pelo enquadramento. Os perfis do Simples pressupõem atividade exclusiva. Use encargos informados para regimes especiais. Na contratação PJ, o custo soma notas brutas e despesas adicionais. Créditos tributários, efeito no IRPJ/CSLL, retenções na nota, rescisão e multa de FGTS ficam fora da projeção.</p>
+  <p><strong>PJ.</strong> O cálculo automático usa os Anexos III, IV e V para serviços internos com ISS dentro do DAS. As bases de RBT12 e FS12 informadas ficam constantes na projeção. RBT12 é a receita bruta total dos 12 meses anteriores. FS12 inclui remunerações do trabalho, pró-labore, CPP e FGTS conforme as regras do Simples. O fator R de 28% só se aplica às atividades sujeitas a esse critério. No Anexo IV, soma-se CPP sobre o pró-labore. Em início de atividade, use as bases equivalentes apuradas no PGDAS-D ou informe a carga efetiva.</p>
+  <p><strong>13ª nota PJ.</strong> Quando prevista no contrato, a nota extra tem o mesmo valor da nota mensal e compõe o faturamento de um dos meses já faturados. Ela entra no custo do tomador e na base dos tributos da prestadora.</p>
+  <p><strong>Retiradas.</strong> A PJ paga pró-labore e despesas fixas por 12 meses. O modelo considera um sócio, sem empregados, e supõe escrituração que comprove o lucro distribuído. O saldo projetado é uma estimativa de caixa. A distribuição informada é limitada ao saldo positivo. Lucros projetados são repartidos em parcelas iguais nos meses escolhidos. Acima de R$ 50 mil no mês, da mesma empresa para a mesma pessoa física residente no Brasil, a retenção é de 10% sobre o total distribuído. Resultado pessoal após retenções na fonte, antes da declaração anual, do eventual IR mínimo de altas rendas e de ajustes por outras fontes.</p>
+  <p><strong>Relação de trabalho.</strong> A natureza da contratação depende das condições em que o trabalho é prestado. O cálculo de custo não determina a existência de vínculo empregatício.</p>
+  <ul>
+    <li><a href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal/" target="_blank" rel="noopener">INSS e teto de contribuição em 2026</a></li>
+    <li><a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026" target="_blank" rel="noopener">Receita Federal, tabela de IRPF e redutores de 2026</a></li>
+    <li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm" target="_blank" rel="noopener">Lei nº 15.270/2025, IRPF e lucros distribuídos</a></li>
+    <li><a href="https://www.gov.br/esocial/pt-br/empresas/perguntas-frequentes/perguntas-frequentes-producao-empresas-e-ambiente-de-testes" target="_blank" rel="noopener">eSocial, pagamentos de férias e 13º</a></li>
+    <li><a href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm" target="_blank" rel="noopener">Constituição Federal, art. 7º</a>, <a href="https://planalto.gov.br/ccivil_03/decreto-lei/del5452.htm" target="_blank" rel="noopener">CLT</a> e <a href="https://www.planalto.gov.br/ccivil_03/leis/l8036compilada.htm" target="_blank" rel="noopener">Lei do FGTS</a></li>
+    <li><a href="https://www.planalto.gov.br/ccivil_03/leis/l8212compilado.htm" target="_blank" rel="noopener">Lei nº 8.212/1991, encargos previdenciários</a> e <a href="https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=126687" target="_blank" rel="noopener">IN RFB nº 2.110/2022</a></li>
+    <li><a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm" target="_blank" rel="noopener">LC nº 123/2006, Simples Nacional</a>, <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp155.htm" target="_blank" rel="noopener">LC nº 155/2016, tabelas dos Anexos III a V</a> e <a href="https://www8.receita.fazenda.gov.br/simplesnacional/Noticias/NoticiaCompleta.aspx?id=94c10cc2-7eb5-4ef0-bfb2-5479e72caff8" target="_blank" rel="noopener">Portaria CGSN nº 54/2025, sublimite de 2026</a></li>
+    <li><a href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/novembro/comite-gestor-do-simples-nacional-publica-novas-regras-para-o-simples-nacional-e-para-a-transicao-da-reforma-tributaria" target="_blank" rel="noopener">Receita Federal, transição do Simples Nacional para 2027</a></li>
+  </ul>
+</details>
+</main>
+<noscript><p>Ative o JavaScript do navegador para calcular a simulação.</p></noscript>
+<script>
+"use strict";
+
+const TAX_2026 = {
+  inss: [[1621,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]],
+  partnerInss: .11,
+  ir: [[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]],
+  simplified: 607.20,
+  dependent: 189.59,
+  irReduction: {fullLimit:5000,fullAmount:312.89,partialLimit:7350,offset:978.62,rate:.133145},
+  irWithholdingMinimum: 10,
+  dividends: {monthlyThreshold:50000,withholdingRate:.10,annualThreshold:600000},
+  simples: {
+    III: [[.06,0],[.112,9360],[.135,17640],[.16,35640],[.21,125640]],
+    IV: [[.045,0],[.09,8100],[.102,12420],[.14,39780],[.22,183780]],
+    V: [[.155,0],[.18,4500],[.195,9900],[.205,17100],[.23,62100]]
+  },
+  bands: [180000,360000,720000,1800000,3600000],
+  factorPercent: 28,
+  fgts: .08,
+  employerCpp: .20
+};
+
+const taxYears = {
+  "2026": {tax:TAX_2026},
+  // Ative o cálculo deste ano com um conjunto completo de parâmetros, após
+  // validar as fontes oficiais e o tratamento de CBS e IBS no Simples.
+  "2027": {tax:null}
+};
+
+const money = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const percent = new Intl.NumberFormat("pt-BR",{style:"percent",maximumFractionDigits:2});
+const brl = value => money.format(value);
+const cents = value => Math.sign(value) * Math.round(Math.abs(value) * 100 + 1e-7) / 100;
+const get = id => document.getElementById(id);
+
+function employeeINSS(gross, taxRules) {
+  let previous = 0;
+  let tax = 0;
+  for (const [limit,rate] of taxRules.inss) {
+    tax += Math.max(0,Math.min(gross,limit) - previous) * rate;
+    previous = limit;
+  }
+  return cents(tax);
+}
+
+function incomeTax(gross, inss, dependents, extra, taxRules, exclusive = false) {
+  const deduction = Math.max(taxRules.simplified,inss + dependents * taxRules.dependent + extra);
+  const base = Math.max(0,cents(gross - deduction));
+  const [,rate,offset] = taxRules.ir.find(([limit]) => base <= limit);
+  const standard = cents(Math.max(0,base * rate - offset));
+  const limits = taxRules.irReduction;
+  let reduction = 0;
+  if (limits && gross <= limits.partialLimit) {
+    reduction = gross <= limits.fullLimit ? limits.fullAmount : cents(Math.max(0,limits.offset - limits.rate * gross));
+  }
+  const tax = cents(Math.max(0,standard - reduction));
+  return !exclusive && tax <= taxRules.irWithholdingMinimum ? 0 : tax;
+}
+
+function employerRates(i, taxRules) {
+  if (i.employer === "simple") return {cpp:0,rat:0,third:0};
+  if (i.employer === "manual") return {cpp:i.cpp/100,rat:i.adjustedRat/100,third:i.third/100};
+  return {cpp:taxRules.employerCpp,rat:i.rat * i.fap/100,third:i.employer === "annex4" ? 0 : i.third/100};
+}
+
+function cltCalculation(i, taxRules) {
+  const salary = i.salary;
+  const vacationExtra = cents(salary/3);
+  const vacation = salary + vacationExtra;
+  const regularInss = employeeINSS(salary,taxRules);
+  const vacationInss = employeeINSS(vacation,taxRules);
+  const regularIr = incomeTax(salary,regularInss,i.dependents,i.cltDeductions,taxRules);
+  const vacationIr = incomeTax(vacation,vacationInss,i.dependents,i.cltDeductions,taxRules);
+  const thirteenthIr = incomeTax(salary,regularInss,i.dependents,i.thirteenthDeductions,taxRules,true);
+  const wages = 12 * salary;
+  const gross = wages + salary + vacationExtra;
+  const inss = 12 * regularInss + vacationInss;
+  const ir = 11 * regularIr + vacationIr + thirteenthIr;
+  const benefits = 12 * i.benefit;
+  const share = 12 * i.share;
+  const other = 12 * i.cltOther;
+  const fgts = cents(salary * taxRules.fgts) * 12 + cents(vacation * taxRules.fgts);
+  const rates = employerRates(i,taxRules);
+  const payrollCharge = rate => cents(salary * rate) * 12 + cents(vacation * rate);
+  const cpp = payrollCharge(rates.cpp);
+  const rat = payrollCharge(rates.rat);
+  const third = payrollCharge(rates.third);
+  const cost = gross + cpp + rat + third + fgts + benefits - share;
+  const cash = gross - inss - ir - share - other;
+  const normal = {
+    gross:salary, inss:regularInss, ir:regularIr, benefits:i.benefit, share:i.share, other:i.cltOther,
+    fgts:cents(salary * taxRules.fgts), cpp:cents(salary * rates.cpp), rat:cents(salary * rates.rat),
+    third:cents(salary * rates.third), cash:cents(salary - regularInss - regularIr - i.share - i.cltOther)
+  };
+  normal.cost = cents(normal.gross + normal.cpp + normal.rat + normal.third + normal.fgts + normal.benefits - normal.share);
+  return {wages,salary,vacationExtra,gross,inss,ir,benefits,share,other,fgts,cpp,rat,third,cost,cash,normal,
+    package:cash + benefits + fgts};
+}
+
+function pjRates(i, taxRules) {
+  if (i.regime === "manual") return {annex:"Carga informada",rate:i.pjTax/100,cpp:i.pjCpp/100,factor:null};
+  const factor = i.regime === "factor" ? i.fs12 / i.rbt12 : null;
+  const meetsFactor = Math.round(i.fs12 * 100) * 100 >= Math.round(i.rbt12 * 100) * taxRules.factorPercent;
+  const annex = factor === null ? i.regime : meetsFactor ? "III" : "V";
+  const band = taxRules.bands.findIndex(limit => i.rbt12 <= limit);
+  const [nominal,deduction] = taxRules.simples[annex][band];
+  return {annex:"Anexo " + annex,rate:(i.rbt12 * nominal - deduction) / i.rbt12,cpp:annex === "IV" ? taxRules.employerCpp : 0,factor};
+}
+
+function dividendWithholding(dividends, months, rule) {
+  const totalCents = Math.round(dividends * 100);
+  const base = Math.floor(totalCents/months);
+  const additionalCents = totalCents % months;
+  const withholding = installment => installment > rule.monthlyThreshold * 100 ? cents(installment / 100 * rule.withholdingRate) : 0;
+  return (months - additionalCents) * withholding(base) + additionalCents * withholding(base + 1);
+}
+
+function invoiceTotals(i) {
+  const extraInvoice = i.thirteenthInvoice === "yes" ? i.invoice : 0;
+  const regularRevenue = i.invoice * i.months;
+  return {extraInvoice,regularRevenue,revenue:regularRevenue + extraInvoice,
+    invoiceCount:i.months + Number(i.thirteenthInvoice === "yes")};
+}
+
+function pjCalculation(i, taxRules) {
+  const rates = pjRates(i,taxRules);
+  const billing = invoiceTotals(i);
+  const extras = 12 * i.clientExtra;
+  const corporateTax = cents(i.invoice * rates.rate) * (i.months - 1) +
+    cents((i.invoice + billing.extraInvoice) * rates.rate);
+  const expenses = 12 * i.expenses;
+  const payroll = 12 * i.payroll;
+  const cpp = 12 * cents(i.payroll * rates.cpp);
+  const monthlyInss = cents(Math.min(i.payroll,taxRules.inss.at(-1)[0]) * taxRules.partnerInss);
+  const inss = 12 * monthlyInss;
+  const ir = 12 * incomeTax(i.payroll,monthlyInss,i.dependents,i.pjDeductions,taxRules);
+  const balance = cents(billing.revenue - corporateTax - expenses - payroll - cpp);
+  const dividends = cents(Math.max(0,balance) * i.payout/100);
+  const dividendTax = dividendWithholding(dividends,i.distributions,taxRules.dividends);
+  const remaining = cents(balance - dividends);
+  const netPayroll = payroll - inss - ir;
+  const cash = netPayroll + dividends - dividendTax;
+  return {...rates,...billing,extras,corporateTax,expenses,payroll,cpp,inss,ir,balance,dividends,dividendTax,remaining,netPayroll,cash,cost:billing.revenue + extras,package:cash};
+}
+
+const fields = {
+  base:[
+    {id:"taxYear",label:"Ano-calendário da simulação",full:true,options:Object.entries(taxYears).map(
+      ([year,period]) => [year,period.tax ? year : year + " (em preparação)"])},
+    {id:"salary",label:"Salário bruto CLT por mês",value:6500,min:1},
+    {id:"invoice",label:"Nota PJ por mês faturado",value:10000},
+    {id:"months",label:"Meses faturados no ano",value:11,min:1,max:12,step:1},
+    {id:"thirteenthInvoice",label:"Tem 13ª nota?",options:[["no","Não"],["yes","Sim"]]},
+    {id:"clientExtra",label:"Custo extra do tomador por mês",value:0,full:true}
+  ],
+  company:[
+    {id:"employer",label:"Regime da empresa contratante",full:true,options:[
+      ["general","Regime geral (folha)"],["simple","Simples, CPP no DAS"],["annex4","Simples, somente Anexo IV"],["manual","Encargos informados"]]},
+    {id:"cpp",label:"CPP na folha (%)",value:20,max:100,when:i=>i.employer==="manual"},
+    {id:"adjustedRat",label:"RAT ajustado na folha (%)",value:1,max:100,when:i=>i.employer==="manual"},
+    {id:"rat",label:"RAT básico (%)",options:[["1","1%"],["2","2%"],["3","3%"]],when:i=>["general","annex4"].includes(i.employer)},
+    {id:"fap",label:"FAP",value:1,min:.5,max:2,step:.0001,when:i=>["general","annex4"].includes(i.employer)},
+    {id:"third",label:"Terceiros / FPAS (%)",value:5.8,max:100,full:true,when:i=>["general","manual"].includes(i.employer)},
+    {id:"benefit",label:"Benefícios por mês",value:850,hint:"Custo bruto antes da coparticipação."},
+    {id:"share",label:"Coparticipação por mês",value:100,hint:"Parcela descontada do empregado."},
+    {id:"cltOther",label:"Outros descontos de caixa por mês",value:0,full:true,hint:"Inclua pensão paga, se aplicável. Informe deduções de IR no bloco abaixo."}
+  ],
+  supplier:[
+    {id:"regime",label:"Tributação da prestadora",full:true,options:[
+      ["factor","Simples, atividade sujeita ao fator R"],["III","Simples, Anexo III"],["IV","Simples, Anexo IV"],["V","Simples, Anexo V"],["manual","Carga tributária informada"]]},
+    {id:"rbt12",label:"Receita bruta total em 12 meses",value:120000,min:1,when:i=>i.regime!=="manual"},
+    {id:"fs12",label:"Folha e encargos em 12 meses",value:36000,hint:"FS12 efetiva, conforme o PGDAS-D.",when:i=>i.regime==="factor"},
+    {id:"pjTax",label:"Carga efetiva sobre a nota (%)",value:15,max:100,when:i=>i.regime==="manual",hint:"Inclua tributos sobre o serviço. Informe a CPP no campo ao lado."},
+    {id:"pjCpp",label:"CPP sobre o pró-labore (%)",value:20,max:100,when:i=>i.regime==="manual"},
+    {id:"expenses",label:"Despesas fixas PJ por mês",value:350,full:true,hint:"Contabilidade, equipamentos, plano de saúde e outros custos do prestador."}
+  ],
+  person:[
+    {id:"payroll",label:"Pró-labore bruto por mês",value:3000},
+    {id:"dependents",label:"Dependentes para IRRF",value:0,max:99,step:1},
+    {id:"payout",label:"Saldo positivo a distribuir (%)",value:100,max:100},
+    {id:"distributions",label:"Meses com distribuição",value:12,min:1,max:12,step:1},
+    {id:"cltDeductions",label:"Outras deduções legais CLT por mês",value:0,full:true,hint:"Valor mensal para IRRF, inclusive na competência com férias."},
+    {id:"thirteenthDeductions",label:"Outras deduções legais do 13º",value:0,full:true},
+    {id:"pjDeductions",label:"Outras deduções legais do pró-labore por mês",value:0,full:true}
+  ]
+};
+
+const fieldHelp = {
+  taxYear:"Ano em que a remuneração é recebida. Selecione o ano cujas regras quer aplicar à simulação.",
+  salary:"Salário mensal antes dos descontos. O simulador acrescenta o 13º e o terço de férias no cálculo anual.",
+  invoice:"Valor bruto de uma nota mensal, antes dos tributos e das despesas da prestadora.",
+  months:"Conte os meses com faturamento regular. Use 11 se houver um mês sem nota. A nota extra tem um campo próprio.",
+  thirteenthInvoice:"Marque Sim se o contrato prevê uma nota extra. O simulador acrescenta o mesmo valor da nota mensal uma vez no ano.",
+  clientExtra:"Gasto da contratante além da nota PJ, como equipamento ou licença de software. Informe a média em 12 meses. Deixe zero se tudo estiver incluído na nota.",
+  employer:"Escolha como a contratante recolhe os encargos da folha. Use Encargos informados para inserir taxas específicas da empresa.",
+  cpp:"Percentual de contribuição previdenciária patronal que incide sobre a folha. Para 20%, digite 20.",
+  adjustedRat:"Percentual final após aplicar o FAP ao RAT. Se o RAT for 2% e o FAP for 0,8, digite 1,6.",
+  rat:"Alíquota de 1%, 2% ou 3% conforme o grau de risco do estabelecimento. O simulador aplica o FAP informado ao lado.",
+  fap:"Multiplicador aplicado ao RAT. Informe o FAP do estabelecimento para o ano selecionado. FAP igual a 1 mantém a alíquota básica.",
+  third:"Alíquota de contribuições a terceiros conforme o enquadramento da folha. Use o percentual da empresa. O exemplo começa em 5,8%.",
+  regime:"Escolha o anexo aplicável à atividade da PJ. Use o fator R quando a atividade estiver sujeita a esse critério ou informe a carga efetiva calculada à parte.",
+  rbt12:"RBT12 da prestadora. Use a receita bruta total dos 12 meses anteriores à apuração, incluindo outros clientes.",
+  pjCpp:"Alíquota patronal que a PJ paga à parte sobre o pró-labore. Use zero se já estiver incluída no DAS ou se a cobrança não se aplicar.",
+  payroll:"Remuneração mensal do sócio pelo trabalho na PJ, antes de INSS e IRRF. O modelo considera 12 pagamentos no ano.",
+  dependents:"Quantidade de dependentes dedutíveis no IRRF. O número vale para os dois cenários comparados.",
+  payout:"Percentual do saldo positivo projetado a distribuir ao sócio, limitado ao lucro comprovado pela escrituração. O restante fica na PJ.",
+  distributions:"Quantidade de meses com pagamento de lucros. O simulador divide o total em parcelas iguais para estimar a retenção mensal.",
+  thirteenthDeductions:"Deduções legais que se aplicam especificamente ao IRRF do 13º, como pensão dedutível. INSS e dependentes já entram no cálculo.",
+  pjDeductions:"Outras deduções mensais admitidas no IRRF sobre o pró-labore. INSS e dependentes já entram no cálculo."
+};
+
+function mountFields() {
+  for (const [group,items] of Object.entries(fields)) {
+    get(group).innerHTML = items.map((item) => {
+      const {id,label,full,hint=fieldHelp[id],options,value,min=0,max=100000000,step=.01} = item;
+      const attributes = 'id="' + id + '" name="' + id + '"';
+      const control = options
+        ? '<select ' + attributes + '>' + options.map(([key,title]) => '<option value="' + key + '">' + title + '</option>').join("") + '</select>'
+        : '<input type="number" inputmode="decimal" required ' + attributes + ' value="' + value + '" min="' + min + '" max="' + max + '" step="' + step + '">';
+      const help = '<button type="button" class="field-help" aria-label="Ajuda sobre ' + label +
+        '" aria-controls="' + id + '-hint" aria-expanded="false">?</button>';
+      return '<div id="field-' + id + '" class="field' + (full ? ' full' : '') + '"><div class="field-heading"><label for="' + id + '">' +
+        label + '</label>' + help + '</div>' + control + '<small id="' + id + '-hint" class="hint" hidden>' + hint + '</small></div>';
+    }).join("");
+  }
+}
+
+function readFields() {
+  const values = {};
+  const errors = [];
+  const items = Object.values(fields).flat();
+  for (const item of items) {
+    const input = get(item.id);
+    values[item.id] = item.options ? input.value : input.valueAsNumber;
+  }
+  const taxRules = taxYears[values.taxYear]?.tax;
+  const simpleLimit = taxRules?.bands.at(-1);
+  if (simpleLimit) get("rbt12").max = simpleLimit;
+  else get("rbt12").removeAttribute("max");
+  for (const item of items) {
+    const input = get(item.id);
+    const active = !item.when || item.when(values);
+    get("field-" + item.id).hidden = !active;
+    input.disabled = !active;
+    const invalid = active && !input.validity.valid;
+    input.setAttribute("aria-invalid",String(invalid));
+    if (invalid) {
+      errors.push(item.id === "rbt12" && simpleLimit
+        ? "O cálculo automático aceita RBT12 de R$ 1 a " + brl(simpleLimit) + " com ISS no DAS. Para outro cenário, use a carga informada."
+        : "Revise o campo “" + item.label + "”. " + input.validationMessage);
+    }
+  }
+  if (values.share > values.benefit) {
+    get("share").setAttribute("aria-invalid","true");
+    errors.push("A coparticipação deve ser menor ou igual ao custo bruto dos benefícios.");
+  }
+  if (simpleLimit && values.regime !== "manual" && invoiceTotals(values).revenue > simpleLimit) {
+    get("invoice").setAttribute("aria-invalid","true");
+    errors.push("O contrato isolado supera o sublimite anual do ISS. Use a carga informada para projetar esse cenário.");
+  }
+  return {values,errors,taxRules};
+}
+
+let monthly = false;
+const showAmount = value => value === null ? "—" : brl(value / (monthly ? 12 : 1));
+
+function metric(title, left, right) {
+  const maximum = Math.max(left,right,1);
+  const delta = cents(right - left);
+  const caption = delta === 0 ? "Valores iguais" : "PJ " + (delta > 0 ? "maior em " : "menor em ") + showAmount(Math.abs(delta));
+  const bar = (label,value) => '<div class="bar-row"><span>' + label + '</span><div class="track" aria-hidden="true"><span class="bar ' +
+    label.toLowerCase() + '" style="width:' + (100*Math.max(0,value)/maximum) +
+    '%"></span></div><span class="amount">' + showAmount(value) + '</span></div>';
+  return '<div class="metric"><div class="metric-heading"><h3>' + title + '</h3><p class="variance">' + caption +
+    '</p></div><div class="bars">' + bar("CLT",left) + bar("PJ",right) + '</div></div>';
+}
+
+function table(title, rows) {
+  return '<table><caption>' + title + '</caption><thead><tr><th scope="col">Componente</th><th scope="col">CLT</th><th scope="col">PJ</th></tr></thead><tbody>' +
+    rows.map(([label,left,right,total]) => '<tr' + (total ? ' class="total"' : '') + '><th scope="row">' + label +
+      '</th><td>' + showAmount(left) + '</td><td>' + showAmount(right) + '</td></tr>').join("") + '</tbody></table>';
+}
+
+function cltDisbursements(c) {
+  const n = c.normal;
+  const ownCharges = amounts => amounts.cpp + amounts.rat + amounts.third + amounts.fgts;
+  const asRow = (label, month, year, style = "") => '<tr class="' + style + '"><th scope="row">' + label +
+    '</th><td>' + brl(month) + '</td><td>' + brl(year) + '</td></tr>';
+  const group = label => '<tr class="group"><th colspan="3" scope="rowgroup">' + label + '</th></tr>';
+  return '<table aria-label="Encargos, retenções e desembolso CLT"><thead><tr><th scope="col">Componente</th>' +
+    '<th scope="col">Mês normal</th><th scope="col">Total anual</th></tr></thead><tbody>' +
+    asRow("Remuneração bruta",n.gross,c.gross,"subtotal") +
+    '</tbody><tbody>' + group("Descontos do empregado recolhidos pela empresa") +
+    asRow("INSS do empregado",n.inss,c.inss) +
+    asRow("IRRF",n.ir,c.ir) +
+    '</tbody><tbody>' + group("Encargos pagos pela empresa") +
+    asRow("INSS patronal (CPP)",n.cpp,c.cpp) +
+    asRow("RAT ajustado pelo FAP",n.rat,c.rat) +
+    asRow("Terceiros (conforme FPAS)",n.third,c.third) +
+    asRow("FGTS depositado",n.fgts,c.fgts) +
+    asRow("Subtotal de encargos da empresa",ownCharges(n),ownCharges(c),"subtotal") +
+    '</tbody><tbody>' +
+    asRow("Total a recolher em guias",n.inss + n.ir + ownCharges(n),c.inss + c.ir + ownCharges(c),"total") +
+    asRow("Líquido pago ao empregado",n.cash,c.cash) +
+    asRow("Benefícios antes da coparticipação",n.benefits,c.benefits) +
+    (c.other ? asRow("Outros descontos a conciliar",n.other,c.other) : "") +
+    asRow("Desembolso total da empresa",n.cost,c.cost,"total") +
+    '</tbody></table><p class="note">O total anual inclui 13º e terço de férias. A coparticipação em benefícios já reduz o líquido pago ao empregado.</p>';
+}
+
+function render() {
+  const {values:i,errors,taxRules} = readFields();
+  const pending = !taxRules;
+  get("year-status").textContent = "Brasil · " + (pending ? i.taxYear + " em preparação" : "Regras de " + i.taxYear);
+  document.title = "Simulador PJ × CLT | Brasil " + i.taxYear;
+  get("annual").setAttribute("aria-pressed",String(!monthly));
+  get("average").setAttribute("aria-pressed",String(monthly));
+  get("annual").disabled = pending;
+  get("average").disabled = pending;
+  get("results").hidden = pending || errors.length > 0;
+  if (pending) {
+    get("status").textContent = "2027 em preparação. Os resultados serão exibidos após a atualização das tabelas e das regras do Simples Nacional. Selecione 2026 para simular agora.";
+    return;
+  }
+  if (errors.length) {
+    get("status").textContent = errors.join(" ");
+    return;
+  }
+  const c = cltCalculation(i,taxRules);
+  const p = pjCalculation(i,taxRules);
+  const warnings = [];
+  if (i.salary < taxRules.inss[0][0]) warnings.push("Bruto CLT abaixo do salário mínimo nacional. Confira jornada, piso aplicável e eventual complemento previdenciário.");
+  if (i.payroll < taxRules.inss[0][0]) warnings.push("Pró-labore abaixo do mínimo previdenciário. Confira a remuneração do sócio e eventual complemento de INSS.");
+  if (p.remaining < 0) warnings.push("A PJ precisa cobrir " + brl(-p.remaining) + " de caixa no ano para sustentar as retiradas projetadas.");
+  if (p.dividends + p.payroll > taxRules.dividends.annualThreshold) {
+    warnings.push("Pró-labore e dividendos projetados superam " + brl(taxRules.dividends.annualThreshold) +
+      " no ano. Avalie o IR mínimo de altas rendas na declaração.");
+  }
+  get("status").innerHTML = warnings.map(item => "<p>" + item + "</p>").join("");
+
+  get("metrics").innerHTML = metric("Custo da empresa contratante",c.cost,p.cost) +
+    metric("Líquido em dinheiro do profissional",c.cash,p.cash) +
+    metric("Valor com benefícios e FGTS",c.package,p.package);
+  const parity = (c.cost - p.extras)/p.invoiceCount;
+  get("parity").textContent = parity < 0 ? "Sem valor positivo" : brl(parity);
+  get("parity-note").textContent = parity < 0
+    ? "As despesas extras da contratação PJ já superam o custo anual CLT."
+    : "Valor por nota, com " + p.invoiceCount + " " + (p.invoiceCount === 1 ? "nota" : "notas") + " no ano" +
+      (i.thirteenthInvoice === "yes" ? " (incluindo a 13ª nota)" : "") + " e os custos extras do tomador.";
+  get("ordinary").textContent = "PJ: " + p.annex + " a " + percent.format(p.rate) +
+    (p.factor === null ? "." : " e fator R de " + percent.format(p.factor) + ".") +
+    (monthly ? " A média mensal divide os totais do ano por 12." : "");
+  get("cash-table").innerHTML = cltDisbursements(c);
+  get("tables").innerHTML =
+    table("Empresa contratante",[
+      ["12 salários / notas regulares",c.wages,p.regularRevenue],["13º salário / 13ª nota",c.salary,p.extraInvoice],
+      ["Terço de férias",c.vacationExtra,null],["Encargos da empresa",c.cpp + c.rat + c.third + c.fgts,null],
+      ["Benefícios líquidos de coparticipação",c.benefits-c.share,null],["Custo extra do tomador",null,p.extras],
+      ["Custo total",c.cost,p.cost,true]
+    ]) +
+    table("Caixa da prestadora PJ",[
+      ["Receita das notas",null,p.revenue],["DAS / tributos sobre as notas",null,-p.corporateTax],
+      ["Despesas da prestadora",null,-p.expenses],["Pró-labore bruto",null,-p.payroll],
+      ["CPP sobre pró-labore",null,-p.cpp],["Saldo antes de distribuir",null,p.balance,true],
+      ["Lucros distribuídos",null,-p.dividends],["Saldo após distribuição",null,p.remaining,true]
+    ]) +
+    table("Profissional",[
+      ["Remuneração bruta / pró-labore",c.gross,p.payroll],["INSS pessoal",-c.inss,-p.inss],
+      ["IRRF sobre remuneração",-c.ir,-p.ir],["Coparticipação e outros descontos",-(c.share+c.other),null],
+      ["Lucros distribuídos",null,p.dividends],["IRRF sobre lucros distribuídos",null,-p.dividendTax],
+      ["Líquido em dinheiro",c.cash,p.cash,true],["Benefícios pelo valor bruto",c.benefits,null],
+      ["FGTS em conta vinculada",c.fgts,null],["Valor com benefícios e FGTS",c.package,p.package,true]
+    ]);
+}
+
+mountFields();
+get("assumptions").addEventListener("click",event => {
+  const button = event.target.closest(".field-help");
+  if (!button) return;
+  const help = get(button.getAttribute("aria-controls"));
+  help.hidden = !help.hidden;
+  button.setAttribute("aria-expanded",String(!help.hidden));
+  const input = get(help.id.slice(0,-5));
+  if (help.hidden) input.removeAttribute("aria-describedby");
+  else input.setAttribute("aria-describedby",help.id);
+});
+get("assumptions").addEventListener("input",render);
+get("assumptions").addEventListener("submit",event => event.preventDefault());
+get("assumptions").addEventListener("reset",() => {
+  monthly = false;
+  for (const button of get("assumptions").querySelectorAll('.field-help[aria-expanded="true"]')) button.click();
+  setTimeout(render,0);
+});
+get("annual").addEventListener("click",() => {monthly = false; render();});
+get("average").addEventListener("click",() => {monthly = true; render();});
+get("print").addEventListener("click",() => window.print());
+let closedDetails = [];
+window.addEventListener("beforeprint",() => {
+  closedDetails = [...document.querySelectorAll("details:not([open])")];
+  for (const details of closedDetails) details.open = true;
+});
+window.addEventListener("afterprint",() => {
+  for (const details of closedDetails) details.open = false;
+});
+render();
+</script>
+</body>
+</html>
