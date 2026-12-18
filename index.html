@@ -111,14 +111,40 @@ a:hover{color:#062c51}
 @media(max-width:750px){.layout{grid-template-columns:1fr;gap:16px;margin-top:15px}.mast{padding-top:16px;padding-bottom:19px}.hero-art{width:136px;margin:0}.folio{scale:.77}.mast-main{gap:10px}.method{margin-top:18px}.cash-panel th,.cash-panel td{padding-inline:6px}}
 @media(max-width:510px){.hero-art{display:none}.mast-main{grid-template-columns:1fr}}
 @media(max-width:420px){.wrap{width:calc(100% - 24px)}.panel,.report{padding-inline:12px}.section-band,.report>.section-band{margin-inline:-12px;padding-inline:12px}h1{font-size:clamp(1.85rem,9vw,2.35rem)}.parity{grid-template-columns:1fr}.bar-row{gap:7px;grid-template-columns:2rem minmax(0,1fr) minmax(100px,auto)}.amount{font-size:.88rem}th,td{padding-inline:3px}.cash-panel th,.cash-panel td{padding-inline:3px}}
+.print-report{display:none}
+@page{size:A4 portrait;margin:12mm 13mm}
 @media print{
-  :root{color-scheme:light;--ink:#151716;--muted:#41443c;--paper:white;--line:#c3c6bb;--surface:#f2f3ee;--inset:white}
-  .wrap{width:100%}.layout{display:block}.mast{padding:0;background:white;color:var(--ink)}.mast-main{display:block;padding:12px 0}.mast-top p,.mast-main p{color:var(--muted)}.actions,.period,.track,.report-link,.legend,.hero-art,.field-help{display:none}
-  .report-nav{display:none}.bar-row{grid-template-columns:1fr auto}.panel,.report,.method{margin:12px 0;border:0;padding:0;background:white}
-  .section-band,.report>.section-band,caption{background:#eef3f7;color:var(--ink);margin-inline:0}
-  .panel .fields{grid-template-columns:repeat(3,1fr)}.metric,.parity,tr{break-inside:avoid}
-  .parity,.total th,.total td,.variance{background:#eef3f7;color:var(--ink)}
-  input,select{border:0;padding:0;min-height:0}
+  :root{color-scheme:light}
+  body{background:#fff}
+  body>.mast,body>main{display:none}
+  .print-report{display:block;font:9.5pt/1.34 "Segoe UI",Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .print-page+.print-page{break-before:page}
+  .print-head{padding:14pt 17pt 13pt;margin-bottom:13pt;background:linear-gradient(112deg,#0b2143,#1b4b7e);color:#fff;border-radius:6pt}
+  .print-head p{color:#d6e8f7}
+  .print-kicker{margin-bottom:3pt;font-size:8pt;font-weight:700;letter-spacing:.07em}
+  .print-head h1{font-size:26pt;margin-bottom:5pt}
+  .print-head h2{color:inherit;margin:0 0 4pt;font-size:18pt}
+  .print-report h3{margin:11pt 0 5pt;font-size:12pt}
+  .print-report table{font-size:9pt;margin-bottom:5pt}
+  .print-report th,.print-report td{padding:3.5pt 5pt;white-space:normal;vertical-align:top}
+  .print-report td{white-space:nowrap}
+  .print-report thead{display:table-header-group}
+  .print-report tr,.print-head,.print-parity{break-inside:avoid}
+  .print-report caption{text-align:left;padding:5pt 6pt;border-radius:3pt 3pt 0 0}
+  .print-report .group th{background:var(--soft-blue);color:#204c70;font-size:8.5pt;font-weight:700}
+  .print-report .subtotal th,.print-report .subtotal td{font-weight:700}
+  .print-parity{margin:10pt 0 8pt;padding:8pt 9pt;background:#fff0bb;border:1px solid #e3be56;border-radius:4pt}
+  .print-parity strong{float:right;padding-left:6pt;font-size:11pt}
+  .print-parity p{margin-top:2pt;color:#554b27;font-size:8.5pt}
+  .print-report .note,.print-footer{font-size:8pt;color:var(--muted)}
+  .print-footer{border-top:1px solid var(--line);padding-top:5pt;margin-top:10pt}
+  .print-warnings{color:#61471f;border-left:2pt solid #d1a64a;padding-left:6pt;margin-bottom:6pt;font-size:8pt}
+  .print-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9pt;align-items:start}
+  .print-grid table{table-layout:auto;font-size:8.25pt}
+  .print-grid td{white-space:normal}
+  .print-grid .print-value{white-space:nowrap}
+  .print-grid td:last-child{font-weight:650}
+  .print-grid th,.print-grid td{padding:2.5pt 4pt}
 }
 </style>
 </head>
@@ -181,6 +207,7 @@ a:hover{color:#062c51}
   </ul>
 </details>
 </main>
+<article id="print-report" class="print-report" aria-label="Relatório da simulação"></article>
 <noscript><p>Ative o JavaScript do navegador para calcular a simulação.</p></noscript>
 <script>
 "use strict";
@@ -447,7 +474,7 @@ function readFields() {
 }
 
 let monthly = false;
-const showAmount = value => value === null ? "—" : brl(value / (monthly ? 12 : 1));
+const showAmount = value => value === null ? "—" : brl(value === 0 ? 0 : value / (monthly ? 12 : 1));
 
 function metric(title, left, right) {
   const maximum = Math.max(left,right,1);
@@ -460,10 +487,12 @@ function metric(title, left, right) {
     '</p></div><div class="bars">' + bar("CLT",left) + bar("PJ",right) + '</div></div>';
 }
 
-function table(title, rows) {
-  return '<table><caption>' + title + '</caption><thead><tr><th scope="col">Componente</th><th scope="col">CLT</th><th scope="col">PJ</th></tr></thead><tbody>' +
+function table(title, rows, pjOnly = false) {
+  const headers = '<th scope="col">Componente</th>' + (pjOnly ? "" : '<th scope="col">CLT</th>') + '<th scope="col">PJ</th>';
+  return '<table><caption>' + title + '</caption><thead><tr>' + headers + '</tr></thead><tbody>' +
     rows.map(([label,left,right,total]) => '<tr' + (total ? ' class="total"' : '') + '><th scope="row">' + label +
-      '</th><td>' + showAmount(left) + '</td><td>' + showAmount(right) + '</td></tr>').join("") + '</tbody></table>';
+      '</th>' + (pjOnly ? "" : '<td class="print-value">' + showAmount(left) + '</td>') +
+      '<td class="print-value">' + showAmount(right) + '</td></tr>').join("") + '</tbody></table>';
 }
 
 function cltDisbursements(c) {
@@ -493,6 +522,49 @@ function cltDisbursements(c) {
     '</tbody></table><p class="note">O total anual inclui 13º e terço de férias. A coparticipação em benefícios já reduz o líquido pago ao empregado.</p>';
 }
 
+function printAssumptions(i) {
+  const count = ["months","dependents","distributions","fap"];
+  const readValue = item => {
+    const value = i[item.id];
+    if (item.options) return item.options.find(([key]) => key === value)[1];
+    if (count.includes(item.id)) return value.toLocaleString("pt-BR",{maximumFractionDigits:4});
+    return item.label.includes("(%)") ? percent.format(value / 100) : brl(value);
+  };
+  const group = (title, items) => '<table><caption>' + title + '</caption><tbody>' +
+    items.filter(item => item.id !== "taxYear" && (!item.when || item.when(i)))
+      .map(item => '<tr><th scope="row">' + item.label.replace(" (%)","") +
+        '</th><td>' + readValue(item) + '</td></tr>').join("") + '</tbody></table>';
+  return '<div class="print-grid"><div>' + group("Remuneração e contrato",fields.base) +
+    group("Encargos e benefícios CLT",fields.company) + '</div><div>' +
+    group("Tributos e despesas da PJ",fields.supplier) + group("Retiradas e IR",fields.person) + '</div></div>';
+}
+
+function renderPrintReport(i, c, p, warnings, pjRows, personRows) {
+  const period = monthly ? "Média mensal" : "Total anual";
+  const header = (title, tag) => '<header class="print-head"><p class="print-kicker">Controladoria · Brasil · ' +
+    i.taxYear + '</p><' + tag + '>' + title + '</' + tag + '><p>' + period + '</p></header>';
+  const note = '<p class="print-footer">Simulação educacional. Valores projetados após retenções na fonte e antes do ajuste anual do IRPF.</p>';
+  const printedPjRows = i.thirteenthInvoice === "yes"
+    ? [["Notas regulares",null,p.regularRevenue],["13ª nota PJ",null,p.extraInvoice],...pjRows]
+    : pjRows;
+  get("print-report").innerHTML =
+    '<section class="print-page">' + header("Simulador PJ × CLT","h1") +
+    table("Resumo comparativo",[
+      ["Custo da empresa contratante",c.cost,p.cost],
+      ["Líquido em dinheiro do profissional",c.cash,p.cash,true],
+      ["Valor com benefícios e FGTS",c.package,p.package]
+    ]) +
+    '<div class="print-parity"><strong>' + get("parity").textContent + '</strong><b>Nota PJ que iguala o custo CLT</b><p>' +
+    get("parity-note").textContent + '</p></div><p class="note">' + get("ordinary").textContent + '</p>' +
+    warnings.map(item => '<p class="print-warnings">' + item + '</p>').join("") +
+    '<h3>Desembolso da empresa no CLT</h3>' + cltDisbursements(c) + note + '</section>' +
+    '<section class="print-page">' + header("Premissas e memória de cálculo","h2") +
+    printAssumptions(i) +
+    '<h3>Composição do resultado</h3><div class="print-grid">' +
+    table("Caixa da prestadora PJ",printedPjRows,true) + table("Profissional",personRows) + '</div>' +
+    '<p class="print-footer">Metodologia e fontes legais no <a href="https://leandrorenatodossantos.github.io/simulador-pj-clt/">Simulador PJ × CLT</a>.</p></section>';
+}
+
 function render() {
   const {values:i,errors,taxRules} = readFields();
   const pending = !taxRules;
@@ -502,13 +574,16 @@ function render() {
   get("average").setAttribute("aria-pressed",String(monthly));
   get("annual").disabled = pending;
   get("average").disabled = pending;
+  get("print").disabled = pending || errors.length > 0;
   get("results").hidden = pending || errors.length > 0;
   if (pending) {
     get("status").textContent = "2027 em preparação. Os resultados serão exibidos após a atualização das tabelas e das regras do Simples Nacional. Selecione 2026 para simular agora.";
+    get("print-report").textContent = get("status").textContent;
     return;
   }
   if (errors.length) {
     get("status").textContent = errors.join(" ");
+    get("print-report").textContent = get("status").textContent;
     return;
   }
   const c = cltCalculation(i,taxRules);
@@ -536,26 +611,28 @@ function render() {
     (p.factor === null ? "." : " e fator R de " + percent.format(p.factor) + ".") +
     (monthly ? " A média mensal divide os totais do ano por 12." : "");
   get("cash-table").innerHTML = cltDisbursements(c);
-  get("tables").innerHTML =
-    table("Empresa contratante",[
+  const companyRows = [
       ["12 salários / notas regulares",c.wages,p.regularRevenue],["13º salário / 13ª nota",c.salary,p.extraInvoice],
       ["Terço de férias",c.vacationExtra,null],["Encargos da empresa",c.cpp + c.rat + c.third + c.fgts,null],
       ["Benefícios líquidos de coparticipação",c.benefits-c.share,null],["Custo extra do tomador",null,p.extras],
       ["Custo total",c.cost,p.cost,true]
-    ]) +
-    table("Caixa da prestadora PJ",[
+    ];
+  const pjRows = [
       ["Receita das notas",null,p.revenue],["DAS / tributos sobre as notas",null,-p.corporateTax],
       ["Despesas da prestadora",null,-p.expenses],["Pró-labore bruto",null,-p.payroll],
       ["CPP sobre pró-labore",null,-p.cpp],["Saldo antes de distribuir",null,p.balance,true],
       ["Lucros distribuídos",null,-p.dividends],["Saldo após distribuição",null,p.remaining,true]
-    ]) +
-    table("Profissional",[
+    ];
+  const personRows = [
       ["Remuneração bruta / pró-labore",c.gross,p.payroll],["INSS pessoal",-c.inss,-p.inss],
       ["IRRF sobre remuneração",-c.ir,-p.ir],["Coparticipação e outros descontos",-(c.share+c.other),null],
       ["Lucros distribuídos",null,p.dividends],["IRRF sobre lucros distribuídos",null,-p.dividendTax],
       ["Líquido em dinheiro",c.cash,p.cash,true],["Benefícios pelo valor bruto",c.benefits,null],
       ["FGTS em conta vinculada",c.fgts,null],["Valor com benefícios e FGTS",c.package,p.package,true]
-    ]);
+    ];
+  get("tables").innerHTML = table("Empresa contratante",companyRows) +
+    table("Caixa da prestadora PJ",pjRows) + table("Profissional",personRows);
+  renderPrintReport(i,c,p,warnings,pjRows,personRows);
 }
 
 mountFields();
@@ -579,14 +656,6 @@ get("assumptions").addEventListener("reset",() => {
 get("annual").addEventListener("click",() => {monthly = false; render();});
 get("average").addEventListener("click",() => {monthly = true; render();});
 get("print").addEventListener("click",() => window.print());
-let closedDetails = [];
-window.addEventListener("beforeprint",() => {
-  closedDetails = [...document.querySelectorAll("details:not([open])")];
-  for (const details of closedDetails) details.open = true;
-});
-window.addEventListener("afterprint",() => {
-  for (const details of closedDetails) details.open = false;
-});
 render();
 </script>
 </body>
